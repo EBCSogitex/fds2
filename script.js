@@ -3,7 +3,9 @@ let selectedCategory = null;
 
 const categoryMap = {
     ventilation: [1, 2],
-    conciergerie: [3, 4]
+    conciergerie: [3, 4],
+    sinistres: [5, 6],
+    technique: [1, 4]
 };
 
 function normaliserTexte(texte) {
