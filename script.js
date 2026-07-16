@@ -1,10 +1,37 @@
 let fiches = [];
+let selectedCategory = null;
+
+const categoryMap = {
+    ventilation: [1, 2],
+    conciergerie: [3, 4]
+};
 
 function normaliserTexte(texte) {
     return (texte || '')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
+}
+
+function filtrerResultats(recherche = '') {
+    let resultats = fiches;
+
+    // Appliquer le filtre par catégorie si une catégorie est sélectionnée
+    if (selectedCategory) {
+        const idsAutorisés = categoryMap[selectedCategory];
+        resultats = resultats.filter(fiche => idsAutorisés.includes(fiche.id));
+    }
+
+    // Appliquer le filtre de recherche
+    if (recherche) {
+        const rechercheNormalisée = normaliserTexte(recherche);
+        resultats = resultats.filter(fiche => {
+            const texte = `${fiche.nom} ${fiche.description}`;
+            return normaliserTexte(texte).includes(rechercheNormalisée);
+        });
+    }
+
+    return resultats;
 }
 
 function afficherResultats(resultats) {
@@ -42,21 +69,37 @@ function afficherResultats(resultats) {
 
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // Ajouter les event listeners sur les boutons de filtre
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            const category = this.dataset.category;
+
+            // Si on clique sur le même bouton, le désactiver
+            if (selectedCategory === category) {
+                selectedCategory = null;
+                this.classList.remove('active');
+            } else {
+                // Désactiver tous les autres boutons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Activer le bouton cliqué
+                selectedCategory = category;
+                this.classList.add('active');
+            }
+
+            // Réappliquer les filtres
+            const recherche = searchInput ? normaliserTexte(searchInput.value) : '';
+            const resultats = filtrerResultats(recherche);
+            afficherResultats(resultats);
+        });
+    });
 
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             const recherche = normaliserTexte(this.value);
-
-            if (!recherche) {
-                afficherResultats(fiches);
-                return;
-            }
-
-            const resultats = fiches.filter(fiche => {
-                const texte = `${fiche.nom} ${fiche.description}`;
-                return normaliserTexte(texte).includes(recherche);
-            });
-
+            const resultats = filtrerResultats(recherche);
             afficherResultats(resultats);
         });
     }
