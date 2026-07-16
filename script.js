@@ -5,6 +5,7 @@ const categoryMap = {
     ventilation: [1, 2],
     conciergerie: [3, 4],
     sinistres: [5, 6],
+    speciaux: [7, 8, 9],
     technique: [1, 4]
 };
 
